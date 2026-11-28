@@ -7,58 +7,117 @@
 
 <section class="dashboard">
 
-    <h2>Fish Survey Dashboard</h2>
-    <p>
-        Explore freshwater fish survey records from the
-        River Plym catchment between 2024 and 2026.
-    </p>
+    <!-- Dashboard heading -->
+    <div class="dashboard-heading">
 
-    <div class="dashboard-layout">
+        <div>
+            <span class="eyebrow">INTERACTIVE SURVEY RESULTS</span>
 
-        <!-- Dashboard filters -->
-        <aside class="filters">
-            <h3>Dashboard Controls</h3>
+            <h1>River Plym Fish Survey</h1>
 
-            <label for="graph-type">Graph Type</label>
-            <select id="graph-type">
-                <option value="counts">Fish Counts by Year</option>
-                <option value="species">Fish Counts by Species</option>
-                <option value="lengths">Largest Fish Length by Year</option>
-            </select>
-
-            <label for="year-filter">Survey Year</label>
-            <select id="year-filter"></select>
-
-            <label for="site-filter">Survey Site</label>
-            <select id="site-filter"></select>
-
-            <label for="species-filter">Fish Species</label>
-            <select id="species-filter"></select>
-        </aside>
-
-        <!-- Dashboard graphs -->
-        <section class="graph-container">
-            <h3>Survey Results</h3>
-
-            <div id="chart"></div>
-            <div id="species-chart"></div>
-            <div id="length-chart"></div>
-
-            <p class="graph-note">
-                Data represents historical surveys.
-                Not all sites were surveyed every year.
-                Fish lengths are recorded in millimetres.
+            <p>
+                Compare freshwater fish records by
+                survey site, year and species.
             </p>
-        </section>
+        </div>
+
+        <span class="live-tag">2024–2026 Survey Data</span>
 
     </div>
+
+    <!-- Main graph area -->
+    <section class="graph-container">
+
+        <div class="graph-heading">
+            <h2>Survey Results</h2>
+
+            <p>
+                Choose a graph and apply filters below.
+            </p>
+        </div>
+
+        <!-- Only one graph displayed at a time -->
+        <div class="graph-stage">
+
+            <div id="chart"></div>
+
+            <div id="species-chart"></div>
+
+            <div id="length-chart"></div>
+
+        </div>
+
+        <p class="graph-note">
+            Data represents historical Environment Agency surveys.
+            Not every site was surveyed every year.
+            Fish lengths are measured in millimetres.
+        </p>
+
+    </section>
+
+    <!-- Interactive graph controls -->
+    <section class="control-panel">
+
+        <div class="control-heading">
+
+            <h2>Explore the Data</h2>
+
+            <button type="button"
+                    id="reset-filters"
+                    class="reset-button">
+                Reset Filters
+            </button>
+
+        </div>
+
+        <!-- Graph selection -->
+        <div class="control-group">
+
+            <h3>Graph Type</h3>
+
+            <div id="graph-buttons" class="button-group"></div>
+
+        </div>
+
+        <!-- Year filters -->
+        <div class="control-group">
+
+            <h3>Survey Year</h3>
+
+            <div id="year-buttons" class="button-group"></div>
+
+        </div>
+
+        <!-- Survey site filters -->
+        <div class="control-group">
+
+            <h3>Survey Site</h3>
+
+            <div id="site-buttons" class="button-group"></div>
+
+        </div>
+
+        <!-- Fish species filters -->
+        <div class="control-group">
+
+            <h3>Fish Species</h3>
+
+            <div id="species-buttons" class="button-group"></div>
+
+        </div>
+
+    </section>
+
 </section>
 
 {% endblock %}
 
 {% block scripts %}
 
+<!-- D3 library -->
 <script src="{{ url_for('static', filename='libs/d3.v7.min.js') }}"></script>
+
+<!-- Dashboard JavaScript -->
 <script src="{{ url_for('static', filename='scripts/main.js') }}"></script>
 
 {% endblock %}

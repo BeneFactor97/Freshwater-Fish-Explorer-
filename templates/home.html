@@ -5,21 +5,167 @@
 
 {% block content %}
 
-<section>
-    <h2>Explore Freshwater Fish in the River Plym</h2>
+<!-- Home page banner -->
+<section class="hero">
+
+    <div class="hero-copy">
+
+        <span class="eyebrow">RIVER PLYM · ENGLAND</span>
+
+        <h1>Discover life beneath the surface.</h1>
+
+        <p>
+            Explore historical freshwater fish survey records
+            from the River Plym catchment in England.
+        </p>
+
+        <a class="primary-button" href="{{ url_for('dashboard') }}">
+            Explore the Dashboard →
+        </a>
+
+    </div>
+
+    <div class="hero-copy">
+
+        <span class="eyebrow">EXPLORE THE DATA</span>
+
+        <p>
+            <strong>Three survey locations</strong>
+        </p>
+
+        <p>
+            Compare records from Goodameavy,
+            Yeo Farm and Great Shaugh Wood.
+        </p>
+
+        <p>
+            <strong>2024–2026</strong>
+        </p>
+
+        <p>
+            Explore recorded fish counts, species
+            and maximum fish lengths.
+        </p>
+
+    </div>
+
+</section>
+
+<!-- Website introduction -->
+<section class="feature-section">
+
+    <div class="feature-copy">
+
+        <span class="eyebrow">INTERACTIVE DATA</span>
+
+        <h2>Welcome to Freshwater Fish Explorer</h2>
+
+        <p>
+            Freshwater Fish Explorer is an interactive website
+            designed to help visitors understand historical
+            fish survey records.
+        </p>
+
+        <p>
+            Use the dashboard to compare the number of fish
+            recorded at different survey locations and
+            investigate changes between years.
+        </p>
+
+        <a class="secondary-button" href="{{ url_for('dashboard') }}">
+            View the Dashboard →
+        </a>
+
+    </div>
+
+    <div class="feature-copy">
+
+        <span class="eyebrow">DISCOVER MORE</span>
+
+        <h2>Explore the River Plym</h2>
+
+        <p>
+            Our dashboard focuses on three selected survey
+            sites within the River Plym operational catchment.
+        </p>
+
+        <p>
+            Discover which species have been recorded,
+            compare surveys and investigate the largest
+            recorded fish lengths.
+        </p>
+
+        <div class="stats">
+            <div>
+                <strong>3</strong>
+                <span>Survey sites</span>
+            </div>
+
+            <div>
+                <strong>3</strong>
+                <span>Survey years</span>
+            </div>
+
+            <div>
+                <strong>7</strong>
+                <span>Recorded species</span>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Data information -->
+<section class="about-banner">
+
+    <span class="eyebrow">ABOUT OUR DATA</span>
+
+    <h2>Curious about the survey records?</h2>
 
     <p>
-        Discover historical freshwater fish survey records
-        from the River Plym catchment in England.
+        Find out where the data comes from, what the
+        visualisations show and how to interpret
+        the historical results.
     </p>
 
     <p>
-        Explore fish populations, compare survey sites
-        and investigate recorded fish lengths between
-        2024 and 2026.
+        Survey records do not guarantee fishing catches,
+        and not every location was surveyed every year.
     </p>
 
-    <a href="{{ url_for('dashboard') }}">Explore Dashboard</a>
+</section>
+
+<section class="feature-section">
+
+    <div class="feature-copy">
+
+        <h2>Understand the results</h2>
+
+        <p>
+            Fish survey information can help anglers and
+            members of the public learn about the species
+            previously recorded in a river catchment.
+        </p>
+
+    </div>
+
+    <div class="feature-copy">
+
+        <h2>Learn about the data</h2>
+
+        <p>
+            Discover how the website uses Environment Agency
+            records and why survey results should not be
+            treated as live fish population figures.
+        </p>
+
+        <a class="secondary-button" href="{{ url_for('about') }}">
+            About This Data →
+        </a>
+
+    </div>
+
 </section>
 
 {% endblock %}

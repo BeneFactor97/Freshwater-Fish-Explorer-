@@ -5,42 +5,135 @@
 
 {% block content %}
 
-<section>
-    <h2>About the Project</h2>
+<!-- About page heading -->
+<section class="page-heading">
+
+    <span class="eyebrow">OUR DATA EXPLAINED</span>
+
+    <h1>About the Data</h1>
 
     <p>
-        Freshwater Fish Explorer is an interactive website
-        designed to present historical fish survey data
-        from the River Plym operational catchment.
+        Learn where the freshwater fish records come from,
+        how they are presented and what they can tell us.
     </p>
 
-    <h3>Data Source</h3>
+</section>
+
+<!-- Survey information -->
+<section class="feature-section about-feature">
+
+    <div class="feature-copy">
+
+        <h2>What are freshwater fish surveys?</h2>
+
+        <p>
+            Freshwater fish surveys collect information
+            about fish living in rivers and other
+            freshwater environments.
+        </p>
+
+        <p>
+            These surveys can help researchers understand
+            the different species found at particular
+            locations and monitor changes over time.
+        </p>
+
+    </div>
+
+    <div class="feature-copy">
+
+        <h2>Where does our data come from?</h2>
+
+        <p>
+            The information displayed on Freshwater Fish
+            Explorer comes from Environment Agency
+            freshwater fish survey records.
+        </p>
+
+        <p>
+            The website uses selected records from three
+            locations within the River Plym catchment:
+            Goodameavy, Yeo Farm and Great Shaugh Wood.
+        </p>
+
+        <p>
+            The selected records cover surveys carried
+            out between 2024 and 2026.
+        </p>
+
+    </div>
+
+</section>
+
+<!-- Important data explanation -->
+<section class="about-banner">
+
+    <span class="eyebrow">UNDERSTANDING SURVEY RESULTS</span>
+
+    <h2>Historical records, not catch predictions.</h2>
 
     <p>
-        The data comes from the Environment Agency's
-        freshwater fish survey records.
+        The information shown in the dashboard represents
+        fish recorded during scientific surveys.
+        These records do not guarantee that the same fish
+        will be present today.
     </p>
 
-    <h3>Survey Locations</h3>
+</section>
 
-    <p>
-        The dashboard includes three survey sites:
-        Goodameavy, Yeo Farm and Great Shaugh Wood.
-    </p>
+<!-- Explaining the charts -->
+<section class="feature-section about-feature">
 
-    <h3>Understanding the Data</h3>
+    <div class="feature-copy">
 
-    <p>
-        The graphs display historical survey records,
-        not live fish populations or guaranteed catches.
-        Not all locations were surveyed every year.
-    </p>
+        <h2>What do the graphs show?</h2>
 
-    <p>
-        Survey locations should not be assumed to
-        be publicly accessible or legal fishing spots.
-    </p>
+        <p>
+            The Fish Counts by Year graph compares the
+            number of fish recorded at different
+            survey locations.
+        </p>
+
+        <p>
+            The Fish Counts by Species graph shows
+            the recorded totals for individual species.
+        </p>
+
+        <p>
+            The Largest Fish Length graph displays
+            the maximum recorded fish length for each year.
+        </p>
+
+    </div>
+
+    <div class="feature-copy">
+
+        <h2>Limitations of the data</h2>
+
+        <p>
+            Not every survey location was surveyed
+            in every year. Missing survey records
+            should not be interpreted as zero fish.
+        </p>
+
+        <p>
+            Survey locations are not necessarily
+            publicly accessible or legal fishing locations.
+        </p>
+
+        <p>
+            The dashboard is intended to provide
+            historical information for anglers and
+            members of the public.
+        </p>
+
+        <a class="secondary-button"
+           href="{{ url_for('dashboard') }}">
+            Explore the Dashboard →
+        </a>
+
+    </div>
+
 </section>
 
 {% endblock %}
-
