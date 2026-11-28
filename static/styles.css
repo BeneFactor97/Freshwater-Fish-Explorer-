@@ -1,0 +1,141 @@
+
+/* General page styling */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f4f7f9;
+    color: #243746;
+}
+
+/* Header and navigation */
+header {
+    background-color: #173b4d;
+    color: white;
+    padding: 20px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+header h1 {
+    font-size: 24px;
+    margin: 0;
+}
+
+nav {
+    display: flex;
+    gap: 25px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+/* Main page content */
+main {
+    width: 90%;
+    max-width: 1300px;
+    margin: 35px auto;
+    min-height: 70vh;
+}
+
+main h2 {
+    font-size: 28px;
+}
+
+/* Dashboard layout */
+.dashboard-layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 25px;
+    margin-top: 30px;
+}
+
+/* Filter panel */
+.filters {
+    background-color: white;
+    padding: 25px;
+    border-radius: 8px;
+    border: 1px solid #dce5ea;
+}
+
+.filters h3 {
+    margin-top: 0;
+}
+
+.filters label {
+    display: block;
+    margin-top: 20px;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.filters select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #b8c8d0;
+    border-radius: 4px;
+    background-color: white;
+}
+
+/* Graph panel */
+.graph-container {
+    background-color: white;
+    padding: 25px;
+    border-radius: 8px;
+    border: 1px solid #dce5ea;
+    min-width: 0;
+}
+
+.graph-container h3 {
+    margin-top: 0;
+}
+
+/* Allow wider graphs to scroll on smaller screens */
+#chart,
+#species-chart,
+#length-chart {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.graph-note {
+    color: #607580;
+    font-size: 14px;
+    margin-top: 20px;
+}
+
+/* Footer */
+footer {
+    background-color: #173b4d;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+/* Smaller screens */
+@media (max-width: 900px) {
+    .dashboard-layout {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    nav {
+        flex-wrap: wrap;
+    }
+}

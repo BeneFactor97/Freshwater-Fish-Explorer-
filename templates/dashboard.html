@@ -1,0 +1,64 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Freshwater Fish Explorer{% endblock %}
+
+{% block content %}
+
+<section class="dashboard">
+
+    <h2>Fish Survey Dashboard</h2>
+    <p>
+        Explore freshwater fish survey records from the
+        River Plym catchment between 2024 and 2026.
+    </p>
+
+    <div class="dashboard-layout">
+
+        <!-- Dashboard filters -->
+        <aside class="filters">
+            <h3>Dashboard Controls</h3>
+
+            <label for="graph-type">Graph Type</label>
+            <select id="graph-type">
+                <option value="counts">Fish Counts by Year</option>
+                <option value="species">Fish Counts by Species</option>
+                <option value="lengths">Largest Fish Length by Year</option>
+            </select>
+
+            <label for="year-filter">Survey Year</label>
+            <select id="year-filter"></select>
+
+            <label for="site-filter">Survey Site</label>
+            <select id="site-filter"></select>
+
+            <label for="species-filter">Fish Species</label>
+            <select id="species-filter"></select>
+        </aside>
+
+        <!-- Dashboard graphs -->
+        <section class="graph-container">
+            <h3>Survey Results</h3>
+
+            <div id="chart"></div>
+            <div id="species-chart"></div>
+            <div id="length-chart"></div>
+
+            <p class="graph-note">
+                Data represents historical surveys.
+                Not all sites were surveyed every year.
+                Fish lengths are recorded in millimetres.
+            </p>
+        </section>
+
+    </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='libs/d3.v7.min.js') }}"></script>
+<script src="{{ url_for('static', filename='scripts/main.js') }}"></script>
+
+{% endblock %}

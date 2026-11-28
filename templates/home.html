@@ -1,0 +1,25 @@
+
+{% extends "base.html" %}
+
+{% block title %}Home | Freshwater Fish Explorer{% endblock %}
+
+{% block content %}
+
+<section>
+    <h2>Explore Freshwater Fish in the River Plym</h2>
+
+    <p>
+        Discover historical freshwater fish survey records
+        from the River Plym catchment in England.
+    </p>
+
+    <p>
+        Explore fish populations, compare survey sites
+        and investigate recorded fish lengths between
+        2024 and 2026.
+    </p>
+
+    <a href="{{ url_for('dashboard') }}">Explore Dashboard</a>
+</section>
+
+{% endblock %}
