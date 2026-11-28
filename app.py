@@ -64,7 +64,8 @@ def fish_counts():
 
     return jsonify(fish)  # Return the records as JSON
 
-@app.route("/api/lengths")
+
+@app.route('/api/lengths')
 def fish_lengths():
     db = get_db()  # Connect to our SQLite database
 
@@ -81,8 +82,11 @@ def fish_lengths():
             "length": row[3]
         })
 
+    return jsonify(fish)  # Return fish lengths as JSON
+
+
 @app.route('/about/')
 def about():
     return render_template('about.html')
 
-    return jsonify(fish)  # Return fish lengths as JSON
+    

@@ -332,6 +332,36 @@ d3.json('/api/lengths')
             .attr('y2', 450)
             .attr('stroke', 'black');
 
+// Values for the fish length axis
+let lengthTicks = [0, 100, 200, 300, 400, 500];
+
+// Draw tick marks for fish lengths
+lineSvg.selectAll('line.length-tick')
+    .data(lengthTicks)
+    .join('line')
+    .attr('class', 'length-tick')
+    .attr('x1', 75)
+    .attr('x2', 80)
+    .attr('y1', d => 450 - (d / 500) * 350)
+    .attr('y2', d => 450 - (d / 500) * 350)
+    .attr('stroke', 'black');
+
+// Display the length values
+lineSvg.selectAll('text.length-tick')
+    .data(lengthTicks)
+    .join('text')
+    .attr('class', 'length-tick')
+    .attr('x', 70)
+    .attr('y', d => 450 - (d / 500) * 350 + 4)
+    .attr('text-anchor', 'end')
+    .text(d => d);
+
+// Add a title for the vertical axis
+lineSvg.append('text')
+    .attr('x', 80)
+    .attr('y', 75)
+    .text('Fish Length (mm)');
+
         // Draw lines connecting the years
         lineSvg.selectAll('line.fish-line')
             .data(points.slice(0, -1))
