@@ -5,135 +5,63 @@
 
 {% block content %}
 
-<!-- About page heading -->
-<section class="page-heading">
+<div class="about-page">
 
-    <span class="eyebrow">OUR DATA EXPLAINED</span>
+    <h1 class="page-title">About the Data</h1>
 
-    <h1>About the Data</h1>
+    <!-- Freshwater fish surveys -->
+    <section class="split-section">
 
-    <p>
-        Learn where the freshwater fish records come from,
-        how they are presented and what they can tell us.
-    </p>
+        <div class="image-stack">
+            <img src="{{ url_for('static', filename='images/river-survey.jpg') }}"
+                 alt="River survey" class="stack-main">
 
-</section>
+            <img src="{{ url_for('static', filename='images/freshwater-fish.jpg') }}"
+                 alt="Freshwater fish" class="stack-small">
+        </div>
 
-<!-- Survey information -->
-<section class="feature-section about-feature">
+        <div class="section-text">
+            <h2>What are freshwater fish surveys?</h2>
 
-    <div class="feature-copy">
+            <p>
+                Freshwater fish surveys are conducted to monitor fish
+                populations in rivers and other freshwater environments.
+            </p>
 
-        <h2>What are freshwater fish surveys?</h2>
+            <p>
+                Surveyors collect information about the fish found at
+                different locations to help understand the wildlife
+                living in these environments.
+            </p>
+        </div>
 
-        <p>
-            Freshwater fish surveys collect information
-            about fish living in rivers and other
-            freshwater environments.
-        </p>
+    </section>
 
-        <p>
-            These surveys can help researchers understand
-            the different species found at particular
-            locations and monitor changes over time.
-        </p>
 
-    </div>
+    <!-- Survey results -->
+    <section class="split-section">
 
-    <div class="feature-copy">
+        <div class="section-text">
+            <h2>Understanding the results</h2>
 
-        <h2>Where does our data come from?</h2>
+            <p>
+                The information displayed is based on scientific surveys
+                rather than recreational fishing catches.
+            </p>
 
-        <p>
-            The information displayed on Freshwater Fish
-            Explorer comes from Environment Agency
-            freshwater fish survey records.
-        </p>
+            <p>
+                Although the results can help anglers discover where
+                different fish species have previously been recorded,
+                they do not guarantee fishing success or indicate
+                whether fishing is permitted at a particular location.
+            </p>
+        </div>
 
-        <p>
-            The website uses selected records from three
-            locations within the River Plym catchment:
-            Goodameavy, Yeo Farm and Great Shaugh Wood.
-        </p>
+        <img src="{{ url_for('static', filename='images/freshwater-fish-3.jpg') }}"
+             alt="Freshwater fish" class="section-image">
 
-        <p>
-            The selected records cover surveys carried
-            out between 2024 and 2026.
-        </p>
+    </section>
 
-    </div>
-
-</section>
-
-<!-- Important data explanation -->
-<section class="about-banner">
-
-    <span class="eyebrow">UNDERSTANDING SURVEY RESULTS</span>
-
-    <h2>Historical records, not catch predictions.</h2>
-
-    <p>
-        The information shown in the dashboard represents
-        fish recorded during scientific surveys.
-        These records do not guarantee that the same fish
-        will be present today.
-    </p>
-
-</section>
-
-<!-- Explaining the charts -->
-<section class="feature-section about-feature">
-
-    <div class="feature-copy">
-
-        <h2>What do the graphs show?</h2>
-
-        <p>
-            The Fish Counts by Year graph compares the
-            number of fish recorded at different
-            survey locations.
-        </p>
-
-        <p>
-            The Fish Counts by Species graph shows
-            the recorded totals for individual species.
-        </p>
-
-        <p>
-            The Largest Fish Length graph displays
-            the maximum recorded fish length for each year.
-        </p>
-
-    </div>
-
-    <div class="feature-copy">
-
-        <h2>Limitations of the data</h2>
-
-        <p>
-            Not every survey location was surveyed
-            in every year. Missing survey records
-            should not be interpreted as zero fish.
-        </p>
-
-        <p>
-            Survey locations are not necessarily
-            publicly accessible or legal fishing locations.
-        </p>
-
-        <p>
-            The dashboard is intended to provide
-            historical information for anglers and
-            members of the public.
-        </p>
-
-        <a class="secondary-button"
-           href="{{ url_for('dashboard') }}">
-            Explore the Dashboard →
-        </a>
-
-    </div>
-
-</section>
+</div>
 
 {% endblock %}

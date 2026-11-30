@@ -1,554 +1,530 @@
 
 'use strict';
 
-// Load the fish records from Flask
-d3.json('/api/counts').then(counts => {
-    d3.json('/api/lengths').then(lengths => {
+const sites = ['Goodameavy', 'Yeo Farm', 'Great Shaugh Wood'];
+const years = ['2024', '2025', '2026'];
+const yearColours = {'2024': '#173B4D', '2025': '#347B98', '2026': '#75B8D3'};
+const siteColours = ['#173B4D', '#347B98', '#75B8D3'];
 
-        let sites = ['Goodameavy', 'Yeo Farm', 'Great Shaugh Wood'];
-        let years = ['2024', '2025', '2026'];
+let species = [];
+let surveys = [];
+let counts = [];
+let lengths = [];
 
-        let colors = {
-            '2024': 'steelblue',
-            '2025': 'seagreen',
-            '2026': 'darkorange'
-        };
+let graph = 'counts';
+let style = 'vertical';
+let year = 'All';
+let site = 'All';
+let fishSpecies = 'All';
 
-        let fish = counts.filter(d =>
-            sites.includes(d.site) && years.includes(d.year)
-        );
+function makeButtons(id, options, clicked) {
+    d3.select(id).selectAll('button')
+        .data(options)                                 // Reads the button options
+        .join('button')                                // Creates the buttons
+        .attr('type', 'button')
+        .attr('class', 'filter-button')
+        .text(d => d.label)                            // Displays each name
+        .on('click', (event, d) => clicked(d.value));
+}
 
-        let fishLengths = lengths.filter(d =>
-            sites.includes(d.site) && years.includes(d.year)
-        );
+function markSelected(id, value) {
+    d3.select(id).selectAll('button')
+        .attr('class', d => d.value === value
+            ? 'filter-button active' : 'filter-button')
+        .attr('aria-pressed', d => String(d.value === value));
+}
 
-        let species = [...new Set(fish.map(d => d.species))].sort();
+function loadData() {
+    let filters = '?year=' + year
+        + '&site=' + site
+        + '&species=' + fishSpecies;
 
-        // Current filter selections
-        let selectedGraph = 'counts';
-        let selectedYear = 'All';
-        let selectedSite = 'All';
-        let selectedSpecies = 'All';
+    d3.json('/api/counts' + filters)                  // Reads fish counts from Flask
+        .then(data => {
+            counts = data;
+            return d3.json('/api/lengths' + filters); // Reads fish lengths from Flask
+        })
+        .then(data => {
+            lengths = data;
+            updateDashboard();                       // Updates the graph
+        });
+}
 
-        // Create a new SVG for a chart
-        function newChart(id) {
-            let container = d3.select(id);
+function makeChart() {
+    d3.select('#chart').selectAll('*').remove();       // Clears the old graph
 
-            container.selectAll('*').remove();
+    return d3.select('#chart').append('svg')
+        .attr('viewBox', '0 0 900 500')
+        .attr('width', '100%')
+        .attr('role', 'img')
+        .attr('aria-label', 'River Plym fish survey chart');
+}
 
-            return container.append('svg')
-                .attr('viewBox', '0 0 900 500')
-                .attr('role', 'img')
-                .attr('aria-label', 'River Plym fish survey chart');
-        }
+function showNoData(svg) {
+    svg.append('text')
+        .attr('x', 450)
+        .attr('y', 250)
+        .attr('text-anchor', 'middle')
+        .text('No records match the selected filters');
+}
 
-        // Draw fine gridlines behind the chart
-        function drawGrid(svg, left, top, width, height) {
-            let grid = svg.append('g').attr('class', 'chart-grid');
-            let lines = d3.range(0, 21);
+function getBars() {
+    let bars = [];
 
-            grid.selectAll('line.horizontal')
-                .data(lines)
-                .join('line')
-                .attr('class', d => d % 4 === 0 ? 'major' : '')
-                .attr('x1', left)
-                .attr('x2', left + width)
-                .attr('y1', d => top + d * height / 20)
-                .attr('y2', d => top + d * height / 20);
+    if (graph === 'counts') {
+        for (let place of sites) {
+            for (let date of years) {
+                if (site !== 'All' && site !== place) continue;
+                if (year !== 'All' && year !== date) continue;
 
-            grid.selectAll('line.vertical')
-                .data(d3.range(0, 33))
-                .join('line')
-                .attr('class', d => d % 4 === 0 ? 'major' : '')
-                .attr('x1', d => left + d * width / 32)
-                .attr('x2', d => left + d * width / 32)
-                .attr('y1', top)
-                .attr('y2', top + height);
-        }
+                let surveyed = surveys.filter(d =>
+                    d.site === place && String(d.year) === date
+                ).length > 0;
 
-        // Draw vertical axis labels
-        function drawYAxis(svg, maxValue, left, top, height, title) {
-            let tickValues = d3.range(0, 6);
+                if (!surveyed) continue;             // A missing survey is not zero fish
 
-            svg.selectAll('text.y-tick')
-                .data(tickValues)
-                .join('text')
-                .attr('class', 'y-tick')
-                .attr('x', left - 12)
-                .attr('y', d => top + height - d * height / 5 + 4)
-                .attr('text-anchor', 'end')
-                .attr('font-size', 13)
-                .text(d => d * maxValue / 5);
-
-            svg.append('text')
-                .attr('x', left)
-                .attr('y', top - 24)
-                .attr('font-size', 15)
-                .text(title);
-        }
-
-        // First graph: Fish counts by site and year
-        function drawCounts() {
-            let svg = newChart('#chart');
-
-            let shownSites = selectedSite === 'All'
-                ? sites : [selectedSite];
-
-            let shownYears = selectedYear === 'All'
-                ? years : [selectedYear];
-
-            let bars = [];
-
-            // Find counts for each surveyed site and year
-            shownSites.forEach((site, i) => {
-                shownYears.forEach((year, j) => {
-
-                    let surveyExists = fish.some(d =>
-                        d.site === site && d.year === year
-                    );
-
-                    if (surveyExists) {
-                        let records = fish.filter(d =>
-                            d.site === site &&
-                            d.year === year &&
-                            (selectedSpecies === 'All' ||
-                             d.species === selectedSpecies)
-                        );
-
-                        bars.push({
-                            site: site,
-                            year: year,
-                            count: records.reduce(
-                                (total, d) => total + Number(d.count), 0
-                            ),
-                            siteIndex: i,
-                            yearIndex: j
-                        });
-                    }
-                });
-            });
-
-            // Chart positions
-            let left = 75;
-            let top = 95;
-            let width = 775;
-            let height = 320;
-
-            let highest = bars.reduce(
-                (max, d) => Math.max(max, d.count), 0
-            );
-
-            let maximum = Math.max(50, Math.ceil(highest / 50) * 50);
-
-            let y = count =>
-                top + height - count / maximum * height;
-
-            let groupWidth = width / shownSites.length;
-
-            let barSpacing = Math.min(
-                55, groupWidth * 0.7 / shownYears.length
-            );
-
-            // Draw grid and axis
-            drawGrid(svg, left, top, width, height);
-
-            drawYAxis(
-                svg, maximum, left, top, height,
-                'Number of fish recorded'
-            );
-
-            // Draw bars
-            svg.selectAll('rect.bar')
-                .data(bars)
-                .join('rect')
-                .attr('class', 'bar')
-                .attr('x', d =>
-                    left +
-                    d.siteIndex * groupWidth +
-                    (groupWidth - shownYears.length * barSpacing) / 2 +
-                    d.yearIndex * barSpacing
-                )
-                .attr('y', d => y(d.count))
-                .attr('width', Math.max(12, barSpacing - 5))
-                .attr('height', d => top + height - y(d.count))
-                .attr('fill', d => colors[d.year]);
-
-            // Site labels
-            svg.selectAll('text.site')
-                .data(shownSites)
-                .join('text')
-                .attr('class', 'site')
-                .attr('x', (d, i) =>
-                    left + (i + 0.5) * groupWidth
-                )
-                .attr('y', 445)
-                .attr('text-anchor', 'middle')
-                .attr('font-size', 14)
-                .text(d => d);
-
-            // Year legend squares
-            svg.selectAll('rect.legend')
-                .data(shownYears)
-                .join('rect')
-                .attr('class', 'legend')
-                .attr('x', (d, i) => 510 + i * 110)
-                .attr('y', 28)
-                .attr('width', 15)
-                .attr('height', 15)
-                .attr('fill', d => colors[d]);
-
-            // Year legend labels
-            svg.selectAll('text.legend')
-                .data(shownYears)
-                .join('text')
-                .attr('class', 'legend')
-                .attr('x', (d, i) => 532 + i * 110)
-                .attr('y', 41)
-                .text(d => d);
-
-            // Display a message if no fish match
-            if (!bars.length || bars.every(d => d.count === 0)) {
-                svg.append('text')
-                    .attr('x', 450)
-                    .attr('y', 265)
-                    .attr('text-anchor', 'middle')
-                    .text('No matching fish records for these filters');
-            }
-        }
-
-        // Second graph: Fish counts by species
-        function drawSpecies() {
-            let svg = newChart('#species-chart');
-
-            // Apply the selected filters
-            let rows = fish.filter(d =>
-                (selectedYear === 'All' ||
-                 d.year === selectedYear) &&
-                (selectedSite === 'All' ||
-                 d.site === selectedSite) &&
-                (selectedSpecies === 'All' ||
-                 d.species === selectedSpecies)
-            );
-
-            // Calculate totals for each species
-            let values = species.map(name => ({
-                name: name,
-                count: rows.filter(d => d.species === name)
-                    .reduce(
-                        (total, d) => total + Number(d.count), 0
-                    )
-            })).filter(d => d.count > 0);
-
-            let left = 265;
-            let top = 75;
-            let width = 565;
-            let height = 335;
-
-            let highest = values.reduce(
-                (max, d) => Math.max(max, d.count), 0
-            );
-
-            let maximum = Math.max(50, Math.ceil(highest / 50) * 50);
-
-            let rowHeight = height / Math.max(values.length, 1);
-            let barHeight = Math.min(30, rowHeight * 0.65);
-
-            let x = value => left + value / maximum * width;
-
-            // Draw grid
-            drawGrid(svg, left, top, width, height);
-
-            svg.append('text')
-                .attr('x', left)
-                .attr('y', 45)
-                .attr('font-size', 15)
-                .text('Number of fish recorded');
-
-            // Horizontal axis labels
-            svg.selectAll('text.x-tick')
-                .data(d3.range(0, 6))
-                .join('text')
-                .attr('class', 'x-tick')
-                .attr('x', d => left + d * width / 5)
-                .attr('y', 440)
-                .attr('font-size', 13)
-                .attr('text-anchor', 'middle')
-                .text(d => d * maximum / 5);
-
-            // Draw species bars
-            svg.selectAll('rect.bar')
-                .data(values)
-                .join('rect')
-                .attr('class', 'bar')
-                .attr('x', left)
-                .attr('y', (d, i) =>
-                    top + i * rowHeight +
-                    (rowHeight - barHeight) / 2
-                )
-                .attr('width', d => x(d.count) - left)
-                .attr('height', barHeight)
-                .attr('fill', 'steelblue');
-
-            // Species names
-            svg.selectAll('text.species-name')
-                .data(values)
-                .join('text')
-                .attr('class', 'species-name')
-                .attr('x', left - 12)
-                .attr('y', (d, i) =>
-                    top + (i + 0.5) * rowHeight + 5
-                )
-                .attr('font-size', 13)
-                .attr('text-anchor', 'end')
-                .text(d => d.name);
-
-            // Fish totals
-            svg.selectAll('text.species-count')
-                .data(values)
-                .join('text')
-                .attr('class', 'species-count')
-                .attr('x', d => x(d.count) + 8)
-                .attr('y', (d, i) =>
-                    top + (i + 0.5) * rowHeight + 5
-                )
-                .attr('font-size', 13)
-                .text(d => d.count);
-
-            if (!values.length) {
-                svg.append('text')
-                    .attr('x', 450)
-                    .attr('y', 265)
-                    .attr('text-anchor', 'middle')
-                    .text('No matching fish records for these filters');
-            }
-        }
-
-        // Third graph: Largest recorded fish lengths
-        function drawLengths() {
-            let svg = newChart('#length-chart');
-
-            // Find largest fish for each year
-            let points = years.map((year, i) => {
-                let records = fishLengths.filter(d =>
-                    d.year === year &&
-                    (selectedSite === 'All' ||
-                     d.site === selectedSite) &&
-                    (selectedSpecies === 'All' ||
-                     d.species === selectedSpecies)
+                let records = counts.filter(d =>
+                    d.site === place && String(d.year) === date
                 );
 
+                let total = 0;
+                for (let record of records) {
+                    total += Number(record.count);     // Adds fish counts together
+                }
+
+                bars.push({
+                    label: place + ' ' + date,
+                    site: place,
+                    year: date,
+                    value: total,
+                    colour: yearColours[date]
+                });
+            }
+        }
+    }
+
+    if (graph === 'species') {
+        for (let name of species) {
+            if (fishSpecies !== 'All' && fishSpecies !== name) continue;
+
+            let records = counts.filter(d => d.species === name);
+
+            let total = 0;
+            for (let record of records) {
+                total += Number(record.count);
+            }
+
+            if (total > 0) {
+                bars.push({
+                    label: name,
+                    value: total,
+                    colour: '#347B98'
+                });
+            }
+        }
+    }
+
+    if (graph === 'lengths') {
+        for (let date of years) {
+            if (year !== 'All' && year !== date) continue;
+
+            let records = lengths.filter(d => String(d.year) === date);
+
+            if (records.length > 0) {
+                bars.push({
+                    label: date,
+                    value: d3.max(records, d => d.length),
+                    colour: '#347B98'
+                });
+            }
+        }
+    }
+
+    return bars;
+}
+
+function drawBars(horizontal) {
+    let svg = makeChart();
+    let bars = getBars();
+
+    if (!bars.length) return showNoData(svg);
+
+    const left = horizontal ? 260 : 90;
+    const right = 850;
+    const top = 85;
+    const bottom = horizontal ? 420 : 375;
+    const maximum = d3.max(bars, d => d.value) || 1;
+
+    if (horizontal) {
+        let x = d3.scaleLinear()
+            .domain([0, maximum])
+            .nice()
+            .range([left, right]);
+
+        let y = d3.scaleBand()
+            .domain(bars.map(d => d.label))
+            .range([top, bottom])
+            .padding(0.2);
+
+        svg.append('g')
+            .attr('transform', `translate(0,${bottom})`)
+            .call(d3.axisBottom(x).ticks(5));
+
+        svg.append('g')
+            .attr('transform', `translate(${left},0)`)
+            .call(d3.axisLeft(y));
+
+        svg.selectAll('rect.bar')
+            .data(bars)
+            .join('rect')
+            .attr('class', 'bar')
+            .attr('x', left)
+            .attr('y', d => y(d.label))
+            .attr('width', d => x(d.value) - left)
+            .attr('height', y.bandwidth())
+            .attr('fill', d => d.colour);
+
+    } else {
+        let y = d3.scaleLinear()
+            .domain([0, maximum])
+            .nice()
+            .range([bottom, top]);
+
+        svg.append('g')
+            .attr('transform', `translate(${left},0)`)
+            .call(d3.axisLeft(y).ticks(5));
+
+        let barX;
+        let barWidth;
+
+        if (graph === 'counts') {
+            let shownSites = sites.filter(d =>
+                site === 'All' || site === d
+            );
+
+            let shownYears = years.filter(d =>
+                year === 'All' || year === d
+            );
+
+            let group = d3.scaleBand()
+                .domain(shownSites)
+                .range([left, right])
+                .padding(0.25);
+
+            let inner = d3.scaleBand()
+                .domain(shownYears)
+                .range([0, group.bandwidth()])
+                .padding(0.08);
+
+            barX = d => group(d.site) + inner(d.year);
+            barWidth = inner.bandwidth();
+
+            svg.append('g')
+                .attr('transform', `translate(0,${bottom})`)
+                .call(d3.axisBottom(group));
+
+            shownYears.forEach((date, i) => {
+                svg.append('rect')
+                    .attr('x', 550 + i * 100)
+                    .attr('y', 30)
+                    .attr('width', 13)
+                    .attr('height', 13)
+                    .attr('fill', yearColours[date]);
+
+                svg.append('text')
+                    .attr('x', 568 + i * 100)
+                    .attr('y', 42)
+                    .attr('font-size', 13)
+                    .text(date);
+            });                                      // Displays the year legend
+
+        } else {
+            let x = d3.scaleBand()
+                .domain(bars.map(d => d.label))
+                .range([left, right])
+                .padding(0.2);
+
+            barX = d => x(d.label);
+            barWidth = x.bandwidth();
+
+            svg.append('g')
+                .attr('transform', `translate(0,${bottom})`)
+                .call(d3.axisBottom(x))
+                .selectAll('text')
+                .attr('transform', 'rotate(-30)')
+                .style('text-anchor', 'end');
+        }
+
+        svg.selectAll('rect.bar')
+            .data(bars)
+            .join('rect')
+            .attr('class', 'bar')
+            .attr('x', barX)
+            .attr('y', d => y(d.value))
+            .attr('width', barWidth)
+            .attr('height', d => bottom - y(d.value))
+            .attr('fill', d => d.colour);
+    }
+
+    svg.append('text')
+        .attr('x', left)
+        .attr('y', 55)
+        .text(graph === 'lengths'
+            ? 'Largest fish length (mm)'
+            : 'Number of fish recorded');
+}
+
+function drawLine() {
+    let svg = makeChart();
+
+    const left = 90;
+    const right = 850;
+    const top = 85;
+    const bottom = 405;
+
+    let lines = [];
+
+    if (graph === 'counts') {
+        sites.forEach((place, i) => {
+            if (site !== 'All' && site !== place) return;
+
+            let points = years.map(date => {
+                let surveyed = surveys.filter(d =>
+                    d.site === place && String(d.year) === date
+                ).length > 0;
+
+                let records = counts.filter(d =>
+                    d.site === place && String(d.year) === date
+                );
+
+                let total = 0;
+                for (let record of records) {
+                    total += Number(record.count);
+                }
+
+                let value = surveyed && (year === 'All' || year === date)
+                    ? total : null;
+
                 return {
-                    year: year,
-                    index: i,
-                    length: records.length
-                        ? records.reduce(
-                            (max, d) =>
-                                Math.max(max, Number(d.length)), 0
-                        )
-                        : null
+                    year: date,
+                    value: value
                 };
             });
 
-            let left = 75;
-            let top = 95;
-            let width = 775;
-            let height = 320;
+            lines.push({
+                name: place,
+                colour: siteColours[i],
+                points: points
+            });
+        });
+    }
 
-            let maximum = 500;
+    if (graph === 'lengths') {
+        let points = years.map(date => {
+            let records = lengths.filter(d => String(d.year) === date);
 
-            let x = d =>
-                left + (d.index + 0.5) * width / 3;
+            let value = records.length
+                ? d3.max(records, d => d.length)
+                : null;
 
-            let y = value =>
-                top + height - value / maximum * height;
-
-            // Check whether a point should appear
-            let visible = d =>
-                d.length !== null &&
-                (selectedYear === 'All' ||
-                 d.year === selectedYear);
-
-            drawGrid(svg, left, top, width, height);
-
-            drawYAxis(
-                svg, maximum, left, top, height,
-                'Largest fish length (mm)'
-            );
-
-            // Connect consecutive years with lines
-            let pairs = points.slice(0, -1).map((d, i) => ({
-                first: d,
-                second: points[i + 1]
-            })).filter(pair =>
-                visible(pair.first) && visible(pair.second)
-            );
-
-            svg.selectAll('line.fish-line')
-                .data(pairs)
-                .join('line')
-                .attr('class', 'fish-line')
-                .attr('x1', d => x(d.first))
-                .attr('y1', d => y(d.first.length))
-                .attr('x2', d => x(d.second))
-                .attr('y2', d => y(d.second.length))
-                .attr('stroke', 'steelblue')
-                .attr('stroke-width', 3);
-
-            // Draw points for each recorded year
-            svg.selectAll('circle.fish-point')
-                .data(points.filter(visible))
-                .join('circle')
-                .attr('class', 'fish-point')
-                .attr('cx', d => x(d))
-                .attr('cy', d => y(d.length))
-                .attr('r', 6)
-                .attr('fill', 'steelblue');
-
-            // Year labels
-            svg.selectAll('text.year')
-                .data(points.filter(d =>
-                    selectedYear === 'All' ||
-                    d.year === selectedYear
-                ))
-                .join('text')
-                .attr('class', 'year')
-                .attr('x', d => x(d))
-                .attr('y', 445)
-                .attr('font-size', 14)
-                .attr('text-anchor', 'middle')
-                .text(d => d.year);
-
-            // Length labels
-            svg.selectAll('text.length')
-                .data(points.filter(visible))
-                .join('text')
-                .attr('class', 'length')
-                .attr('x', d => x(d))
-                .attr('y', d => y(d.length) - 14)
-                .attr('font-size', 14)
-                .attr('text-anchor', 'middle')
-                .text(d => d.length + ' mm');
-
-            if (!points.some(visible)) {
-                svg.append('text')
-                    .attr('x', 450)
-                    .attr('y', 265)
-                    .attr('text-anchor', 'middle')
-                    .text('No length survey records for these filters');
-            }
-        }
-
-        // Display only the selected graph
-        function showChart() {
-
-            d3.select('#chart')
-                .style('display',
-                    selectedGraph === 'counts' ? 'block' : 'none');
-
-            d3.select('#species-chart')
-                .style('display',
-                    selectedGraph === 'species' ? 'block' : 'none');
-
-            d3.select('#length-chart')
-                .style('display',
-                    selectedGraph === 'lengths' ? 'block' : 'none');
-
-            if (selectedGraph === 'counts') drawCounts();
-            if (selectedGraph === 'species') drawSpecies();
-            if (selectedGraph === 'lengths') drawLengths();
-        }
-
-        // Create a row of clickable filter buttons
-        function makeButtons(id, choices, choose) {
-
-            d3.select(id)
-                .selectAll('button')
-                .data(choices)
-                .join('button')
-                .attr('type', 'button')
-                .attr('class', 'filter-button')
-                .text(d => d.label)
-                .on('click', (event, d) => {
-                    choose(d.value);
-                    updateDashboard();
-                });
-        }
-
-        // Highlight the selected button
-        function highlightButtons(id, selected) {
-
-            d3.select(id)
-                .selectAll('button')
-                .classed('active', d => d.value === selected)
-                .attr('aria-pressed',
-                    d => String(d.value === selected));
-        }
-
-        // Update graph and button highlights
-        function updateDashboard() {
-
-            highlightButtons('#graph-buttons', selectedGraph);
-            highlightButtons('#year-buttons', selectedYear);
-            highlightButtons('#site-buttons', selectedSite);
-            highlightButtons('#species-buttons', selectedSpecies);
-
-            showChart();
-        }
-
-        // Graph selection buttons
-        makeButtons('#graph-buttons', [
-            {value: 'counts', label: 'Counts by Year'},
-            {value: 'species', label: 'Counts by Species'},
-            {value: 'lengths', label: 'Largest Fish Length'}
-        ], value => selectedGraph = value);
-
-        // Survey year buttons
-        makeButtons('#year-buttons',
-            ['All', ...years].map(value => ({
-                value: value,
-                label: value === 'All' ? 'All Years' : value
-            })),
-            value => selectedYear = value
-        );
-
-        // Survey site buttons
-        makeButtons('#site-buttons',
-            ['All', ...sites].map(value => ({
-                value: value,
-                label: value === 'All' ? 'All Sites' : value
-            })),
-            value => selectedSite = value
-        );
-
-        // Species buttons
-        makeButtons('#species-buttons',
-            ['All', ...species].map(value => ({
-                value: value,
-                label: value === 'All' ? 'All Species' : value
-            })),
-            value => selectedSpecies = value
-        );
-
-        // Reset all filters
-        d3.select('#reset-filters').on('click', () => {
-            selectedYear = 'All';
-            selectedSite = 'All';
-            selectedSpecies = 'All';
-
-            updateDashboard();
+            return {
+                year: date,
+                value: value
+            };
         });
 
-        // Display the initial dashboard
-        updateDashboard();
+        lines.push({
+            name: 'Largest length',
+            colour: '#347B98',
+            points: points
+        });
+    }
 
-    }).catch(error => {
-        console.error('Could not load fish lengths:', error);
-        d3.select('#chart')
-            .text('Could not load fish lengths. Check the Flask API.');
+    let values = [];
+
+    for (let line of lines) {
+        for (let point of line.points) {
+            if (point.value !== null) {
+                values.push(point.value);
+            }
+        }
+    }
+
+    if (!values.length) return showNoData(svg);
+
+    let x = d3.scalePoint()
+        .domain(years)
+        .range([left + 80, right - 80]);
+
+    let y = d3.scaleLinear()
+        .domain([0, d3.max(values) || 1])
+        .nice()
+        .range([bottom, top]);
+
+    svg.append('g')
+        .attr('transform', `translate(${left},0)`)
+        .call(d3.axisLeft(y).ticks(5));
+
+    svg.append('g')
+        .attr('transform', `translate(0,${bottom})`)
+        .call(d3.axisBottom(x));
+
+    let lineGen = d3.line()                           // Creates the line chart
+        .x(d => x(d.year))
+        .y(d => y(d.value));
+
+    lines.forEach((line, i) => {
+        let points = line.points.filter(d => d.value !== null);
+
+        svg.append('path')
+            .datum(points)
+            .attr('fill', 'none')
+            .attr('stroke', line.colour)
+            .attr('stroke-width', 3)
+            .attr('d', lineGen);
+
+        svg.selectAll('circle.point' + i)
+            .data(points)
+            .join('circle')
+            .attr('class', 'point' + i)
+            .attr('cx', d => x(d.year))
+            .attr('cy', d => y(d.value))
+            .attr('r', 6)
+            .attr('fill', line.colour);
+
+        if (graph === 'counts') {
+            svg.append('rect')
+                .attr('x', 250 + i * 190)
+                .attr('y', 30)
+                .attr('width', 13)
+                .attr('height', 13)
+                .attr('fill', line.colour);
+
+            svg.append('text')
+                .attr('x', 268 + i * 190)
+                .attr('y', 42)
+                .attr('font-size', 13)
+                .text(line.name);
+        }
     });
 
-}).catch(error => {
-    console.error('Could not load fish counts:', error);
-    d3.select('#chart')
-        .text('Could not load fish counts. Check the Flask API.');
-});
+    svg.append('text')
+        .attr('x', left)
+        .attr('y', 55)
+        .text(graph === 'lengths'
+            ? 'Largest fish length (mm)'
+            : 'Number of fish recorded');
+}
+
+function updateDashboard() {
+    if (graph === 'species' && style === 'line') {
+        style = 'vertical';
+    }
+
+    d3.select('#chart-title').text({
+        counts: 'Fish counts by year',
+        species: 'Fish counts by species',
+        lengths: 'Largest fish length by year'
+    }[graph]);
+
+    d3.select('#chart-type-buttons')
+        .selectAll('button')
+        .style('display', d =>
+            graph === 'species' && d.value === 'line'
+                ? 'none'
+                : null
+        );
+
+    markSelected('#graph-buttons', graph);
+    markSelected('#chart-type-buttons', style);
+    markSelected('#year-buttons', year);
+    markSelected('#site-buttons', site);
+    markSelected('#species-buttons', fishSpecies);
+
+    if (style === 'line') {
+        drawLine();
+    } else {
+        drawBars(style === 'horizontal');             // Displays the selected graph
+    }
+}
+
+function startDashboard() {
+    makeButtons('#graph-buttons', [
+        {value: 'counts', label: 'Counts by Year'},
+        {value: 'species', label: 'Counts by Species'},
+        {value: 'lengths', label: 'Largest Fish Length'}
+    ], value => {
+        graph = value;
+        updateDashboard();
+    });
+
+    makeButtons('#chart-type-buttons', [
+        {value: 'vertical', label: 'Vertical Bar'},
+        {value: 'horizontal', label: 'Horizontal Bar'},
+        {value: 'line', label: 'Line Chart'}
+    ], value => {
+        style = value;
+        updateDashboard();
+    });
+
+    let yearOptions = [{value: 'All', label: 'All Years'}];
+    for (let date of years) {
+        yearOptions.push({value: date, label: date});
+    }
+
+    makeButtons('#year-buttons', yearOptions, value => {
+        year = value;
+        loadData();
+    });
+
+    let siteOptions = [{value: 'All', label: 'All Sites'}];
+    for (let place of sites) {
+        siteOptions.push({value: place, label: place});
+    }
+
+    makeButtons('#site-buttons', siteOptions, value => {
+        site = value;
+        loadData();
+    });
+
+    let speciesOptions = [{value: 'All', label: 'All Species'}];
+    for (let name of species) {
+        speciesOptions.push({value: name, label: name});
+    }
+
+    makeButtons('#species-buttons', speciesOptions, value => {
+        fishSpecies = value;
+        loadData();
+    });
+
+    d3.select('#reset-filters').on('click', () => {
+        year = 'All';
+        site = 'All';
+        fishSpecies = 'All';
+        loadData();                                  // Resets the SQL filters
+    });
+}
+
+function start() {
+    d3.json('/api/counts')                           // Reads the survey records
+        .then(data => {
+            surveys = data;
+            species = [];
+
+            for (let record of surveys) {
+                let matching = species.filter(name =>
+                    name === record.species
+                );
+
+                if (matching.length === 0) {
+                    species.push(record.species);     // Adds each species once
+                }
+            }
+
+            species.sort();
+            startDashboard();
+            loadData();
+        });
+}
+
+start();

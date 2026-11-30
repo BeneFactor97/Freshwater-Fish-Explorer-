@@ -1,123 +1,63 @@
 
-{% extends "base.html" %}
+{% extends 'base.html' %}
 
 {% block title %}Dashboard | Freshwater Fish Explorer{% endblock %}
 
 {% block content %}
+<div class="dashboard">
 
-<section class="dashboard">
-
-    <!-- Dashboard heading -->
-    <div class="dashboard-heading">
-
-        <div>
-            <span class="eyebrow">INTERACTIVE SURVEY RESULTS</span>
-
-            <h1>River Plym Fish Survey</h1>
-
-            <p>
-                Compare freshwater fish records by
-                survey site, year and species.
-            </p>
+    <aside class="control-panel" aria-label="Dashboard controls">
+        <div class="control-heading">
+            <h2>Explore the data</h2>
+            <button id="reset-filters" class="reset-button" type="button">Reset</button>
         </div>
 
-        <span class="live-tag">2024–2026 Survey Data</span>
+        <div class="control-group">
+            <h3>Graph Type</h3>
+            <div id="graph-buttons" class="button-group"></div>
+        </div>
 
-    </div>
+        <div class="control-group">
+            <h3>Chart Style</h3>
+            <div id="chart-type-buttons" class="button-group"></div>
+        </div>
 
-    <!-- Main graph area -->
-    <section class="graph-container">
+        <div class="control-group">
+            <h3>Survey Year</h3>
+            <div id="year-buttons" class="button-group"></div>
+        </div>
 
+        <div class="control-group">
+            <h3>Survey Site</h3>
+            <div id="site-buttons" class="button-group"></div>
+        </div>
+
+        <div class="control-group">
+            <h3>Fish Species</h3>
+            <div id="species-buttons" class="button-group"></div>
+        </div>
+    </aside>
+
+    <section class="graph-container" aria-label="Survey graph">
         <div class="graph-heading">
-            <h2>Survey Results</h2>
-
-            <p>
-                Choose a graph and apply filters below.
-            </p>
+            <h1 id="chart-title">Fish counts by year</h1>
+            <span class="live-tag">River Plym · 2024–2026</span>
         </div>
 
-        <!-- Only one graph displayed at a time -->
         <div class="graph-stage">
-
-            <div id="chart"></div>
-
-            <div id="species-chart"></div>
-
-            <div id="length-chart"></div>
-
+            <div id="chart" class="plot-holder"></div> <!-- Displays the selected graph -->
         </div>
 
         <p class="graph-note">
-            Data represents historical Environment Agency surveys.
-            Not every site was surveyed every year.
-            Fish lengths are measured in millimetres.
+            Environment Agency survey records. Missing surveys are not zero fish.
+            Lengths are shown in millimetres.
         </p>
-
     </section>
 
-    <!-- Interactive graph controls -->
-    <section class="control-panel">
-
-        <div class="control-heading">
-
-            <h2>Explore the Data</h2>
-
-            <button type="button"
-                    id="reset-filters"
-                    class="reset-button">
-                Reset Filters
-            </button>
-
-        </div>
-
-        <!-- Graph selection -->
-        <div class="control-group">
-
-            <h3>Graph Type</h3>
-
-            <div id="graph-buttons" class="button-group"></div>
-
-        </div>
-
-        <!-- Year filters -->
-        <div class="control-group">
-
-            <h3>Survey Year</h3>
-
-            <div id="year-buttons" class="button-group"></div>
-
-        </div>
-
-        <!-- Survey site filters -->
-        <div class="control-group">
-
-            <h3>Survey Site</h3>
-
-            <div id="site-buttons" class="button-group"></div>
-
-        </div>
-
-        <!-- Fish species filters -->
-        <div class="control-group">
-
-            <h3>Fish Species</h3>
-
-            <div id="species-buttons" class="button-group"></div>
-
-        </div>
-
-    </section>
-
-</section>
-
+</div>
 {% endblock %}
 
 {% block scripts %}
-
-<!-- D3 library -->
 <script src="{{ url_for('static', filename='libs/d3.v7.min.js') }}"></script>
-
-<!-- Dashboard JavaScript -->
 <script src="{{ url_for('static', filename='scripts/main.js') }}"></script>
-
 {% endblock %}

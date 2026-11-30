@@ -7,92 +7,77 @@
 
     <title>{% block title %}Freshwater Fish Explorer{% endblock %}</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
-<body>
 
-    <!-- Desktop navigation -->
+<body class="{% if request.endpoint == 'dashboard' %}dashboard-page{% endif %}">
+
+    <!-- Navigation -->
     <header class="app-header">
-
-        <a class="brand" href="{{ url_for('home') }}">
-            <span class="brand-mark">F</span>
-            <span>Freshwater <strong>Fish Explorer</strong></span>
+        <a href="{{ url_for('home') }}" class="brand">
+            <img src="{{ url_for('static', filename='images/logo.svg') }}"
+                 alt="Freshwater Fish Explorer" class="brand-logo">
         </a>
 
-        <nav class="desktop-nav" aria-label="Main navigation">
+        <nav class="desktop-nav">
             <a href="{{ url_for('home') }}">Home</a>
             <a href="{{ url_for('dashboard') }}">Dashboard</a>
             <a href="{{ url_for('about') }}">About This Data</a>
         </nav>
-
     </header>
 
-    <!-- Mobile hamburger button -->
-    <button class="menu-toggle"
-            type="button"
-            aria-label="Open navigation"
-            aria-expanded="false"
-            aria-controls="side-menu">
+    <!-- Mobile menu -->
+    <button class="menu-toggle" type="button" aria-label="Open menu"
+            aria-controls="side-menu" aria-expanded="false">
         <span></span>
         <span></span>
         <span></span>
     </button>
 
-    <!-- Mobile navigation -->
     <div class="menu-backdrop"></div>
 
     <aside class="side-menu" id="side-menu">
+        <h2>Navigation</h2>
 
-        <h2>Freshwater Fish Explorer</h2>
-
-        <nav class="menu-links" aria-label="Mobile navigation">
+        <nav class="menu-links">
             <a href="{{ url_for('home') }}">Home</a>
             <a href="{{ url_for('dashboard') }}">Dashboard</a>
             <a href="{{ url_for('about') }}">About This Data</a>
         </nav>
-
     </aside>
 
-    <!-- Page content -->
     <main>
         {% block content %}{% endblock %}
     </main>
 
     <!-- Footer -->
     <footer class="app-footer">
-
         <div class="footer-inner">
-
             <div>
                 <strong>Freshwater Fish Explorer</strong>
                 <p>Historical fish survey records from the River Plym catchment.</p>
             </div>
 
-            <nav aria-label="Footer navigation">
+            <nav>
                 <a href="{{ url_for('home') }}">Home</a>
                 <a href="{{ url_for('dashboard') }}">Dashboard</a>
                 <a href="{{ url_for('about') }}">About</a>
             </nav>
-
         </div>
 
         <p class="copyright">
-            © 2026 Freshwater Fish Explorer |
-            Data: Environment Agency
+            © 2026 Freshwater Fish Explorer | Data: Environment Agency
         </p>
-
     </footer>
 
     {% block scripts %}{% endblock %}
 
     <script>
-        // Mobile navigation elements
+        // Mobile navigation
         const menuButton = document.querySelector('.menu-toggle');
         const sideMenu = document.querySelector('.side-menu');
         const backdrop = document.querySelector('.menu-backdrop');
 
-        // Open or close the navigation
         function toggleMenu(open) {
             menuButton.classList.toggle('open', open);
             sideMenu.classList.toggle('open', open);
@@ -100,25 +85,17 @@
             document.body.classList.toggle('menu-open', open);
 
             menuButton.setAttribute('aria-expanded', String(open));
-            menuButton.setAttribute('aria-label',
-                open ? 'Close navigation' : 'Open navigation');
+            menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
         }
 
-        // Hamburger click
         menuButton.addEventListener('click', () => {
-            let isOpen = sideMenu.classList.contains('open');
-            toggleMenu(!isOpen);
+            toggleMenu(!sideMenu.classList.contains('open'));
         });
 
-        // Click outside to close
-        backdrop.addEventListener('click', () => {
-            toggleMenu(false);
-        });
+        backdrop.addEventListener('click', () => toggleMenu(false));
 
-        // Escape key closes the menu
         document.addEventListener('keydown', event => {
-            if (event.key === 'Escape' &&
-                sideMenu.classList.contains('open')) {
+            if (event.key === 'Escape' && sideMenu.classList.contains('open')) {
                 toggleMenu(false);
                 menuButton.focus();
             }
