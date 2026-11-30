@@ -38,7 +38,6 @@ function loadData() {
     let filters = '?year=' + year
         + '&site=' + site
         + '&species=' + fishSpecies;
-
     d3.json('/api/counts' + filters)                  // Reads fish counts from Flask
         .then(data => {
             counts = data;
